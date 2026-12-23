@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>POORIA workflow editor</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f4f5f3; --panel: #fff; --ink: #1d2420; --dim: #5d6862; --line: #cfd6d1; --accent: #0b6b4f; --warn: #a33420; --branch: #e9eeea; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #151917; --panel: #1f2522; --ink: #e8ede9; --dim: #a0aca5; --line: #39433d; --accent: #6fd0aa; --warn: #ff9c85; --branch: #29312d; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0 auto 0 0; }
+  button, select, input, textarea { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; }
+  button { cursor: pointer; } button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; padding: 16px; align-items: start; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  aside { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; position: sticky; top: 16px; }
+  aside h2 { font-size: 15px; margin: 0 0 10px; }
+  label { display: block; margin: 0 0 10px; font-size: 13px; color: var(--dim); }
+  label input, label select, label textarea { display: block; width: 100%; margin-top: 3px; color: var(--ink); }
+  textarea { font: 13px/1.4 ui-monospace, Consolas, monospace; min-height: 90px; resize: vertical; }
+  .bad { border-color: var(--warn); } #problem { color: var(--warn); font-size: 13px; min-height: 1.4em; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li.step { margin: 0 0 6px; }
+  li.step + li.step::before { content: ""; display: block; width: 1px; height: 10px; margin: -2px 0 4px 20px; background: var(--dim); }
+  .card { display: block; width: 100%; text-align: left; padding: 8px 12px; border-radius: 8px; overflow-wrap: anywhere; }
+  .card[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .card b { font-weight: 600; } .card small { display: block; color: var(--dim); }
+  .branch { margin: 6px 0 6px 20px; padding: 8px 10px; background: var(--branch); border-radius: 8px; }
+  .branch > p { margin: 0 0 6px; font-size: 13px; color: var(--dim); }
+  .add { font-size: 13px; padding: 2px 8px; color: var(--dim); background: none; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+</style>
+<header>
+  <h1 id="title"></h1>
+  <button id="undo">Undo</button>
+  <button id="open">Open file</button>
+  <button id="save" class="primary">Download JSON</button>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+</header>
+<main>
+  <section id="flow" aria-label="Workflow steps"></section>
+  <aside id="side" aria-label="Step settings"></aside>
+</main>
+<script>
+"use strict";
+const boot = /*DATA*/null || { workflow: { name: "New workflow", vars: {}, steps: [] }, actions: ["log", "files.find", "http.request", "process.run"] };
+let flow = boot.workflow, picked = null, past = [];
+const $ = id => document.getElementById(id);
+const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const BRANCHES = { if: [["then", "If yes"], ["else", "Otherwise"]], for_each: [["do", "For each item"]], try: [["try", "Try"], ["rescue", "On error"], ["finally", "Always"]] };
+const kindOf = s => ["if", "for_each", "try"].find(k => k in s) || "action";
+const clone = v => JSON.parse(JSON.stringify(v));
+
+function summary(s) {
+  const k = kindOf(s);
+  if (k === "if") return "If " + JSON.stringify(s.if);
+  if (k === "for_each") return "For each " + (s.as || "item") + " in " + (typeof s.for_each === "string" ? s.for_each : JSON.stringify(s.for_each));
+  return k === "try" ? "Try" : s.action || "(choose an action)";
+}
+function change(work) { past.push(JSON.stringify(flow)); if (past.length > 100) past.shift(); work(); draw(); }
+function find(target, steps = flow.steps) {
+  for (let i = 0; i < steps.length; i++) {
+    if (steps[i] === target) return { list: steps, i };
+    for (const [key] of BRANCHES[kindOf(steps[i])] || []) { const hit = steps[i][key] && find(target, steps[i][key]); if (hit) return hit; }
+  }
+  return null;
+}
+function list(steps) {
+  const ol = make("ol");
+  for (const s of steps) {
+    const card = make("button", { className: "card", onclick: () => { picked = s; draw(); } }, make("b", { textContent: summary(s) }));
+    card.setAttribute("aria-pressed", s === picked);
+    const extra = [s.id && "id: " + s.id, s.when !== undefined && "when " + JSON.stringify(s.when), s.retry && "retries " + (s.retry.attempts || 3) + "x", s.on_error === "continue" && "continues on error", s.note].filter(Boolean).join("  |  ");
+    if (extra) card.append(make("small", { textContent: extra }));
+    const li = make("li", { className: "step" }, card);
+    for (const [key, name] of BRANCHES[kindOf(s)] || []) li.append(make("div", { className: "branch" }, make("p", { textContent: name }), list(s[key] || []), adder(() => (s[key] = s[key] || []))));
+    ol.append(li);
+  }
+  return ol;
+}
+function adder(target) {
+  return make("button", { className: "add", textContent: "+ Add step", onclick: () => change(() => { picked = { action: "log", with: { message: "Hello" } }; target().push(picked); }) });
+}
+function field(name, value, apply, json) {
+  const text = value === undefined ? "" : json ? JSON.stringify(value, null, json === 2 ? 2 : 0) : value;
+  const box = make(json === 2 ? "textarea" : "input", { value: text, spellcheck: false });
+  box.onchange = () => {
+    let v = box.value.trim();
+    if (json && v) { try { v = JSON.parse(v); } catch (e) { if (json === 2) { box.classList.add("bad"); $("problem").textContent = name + ": " + e.message; return; } } }
+    change(() => apply(v === "" ? undefined : v));
+  };
+  return make("label", {}, name, box);
+}
+const put = (o, k) => v => { if (v === undefined) delete o[k]; else o[k] = v; };
+function side() {
+  const box = $("side"); box.replaceChildren();
+  const s = picked;
+  if (!s) {
+    box.append(make("h2", { textContent: "Workflow" }), field("Name", flow.name, v => (flow.name = v || "Untitled")), field("Description", flow.description, put(flow, "description")), field("Variables (JSON)", flow.vars || {}, put(flow, "vars"), 2), make("p", { id: "problem", role: "alert" }));
+    return;
+  }
+  const kind = kindOf(s), at = find(s);
+  const move = d => change(() => { at.list.splice(at.i, 1); at.list.splice(at.i + d, 0, s); });
+  box.append(make("h2", { textContent: "Step" }), make("div", { className: "row" },
+    make("button", { textContent: "Up", disabled: at.i === 0, onclick: () => move(-1) }),
+    make("button", { textContent: "Down", disabled: at.i === at.list.length - 1, onclick: () => move(1) }),
+    make("button", { textContent: "Copy", onclick: () => change(() => { const c = clone(s); strip(c); at.list.splice(at.i + 1, 0, c); picked = c; }) }),
+    make("button", { textContent: "Delete", onclick: () => change(() => { at.list.splice(at.i, 1); picked = null; }) }),
+    make("button", { textContent: "Close", onclick: () => { picked = null; draw(); } })));
+  const pick = make("select");
+  for (const [k, t] of [["action", "Do something"], ["if", "Decide (if)"], ["for_each", "Repeat (for each)"], ["try", "Handle errors (try)"]]) pick.append(new Option(t, k, false, k === kind));
+  pick.onchange = () => change(() => {
+    const keep = {}; for (const k of ["id", "note"]) if (k in s) keep[k] = s[k];
+    for (const k of Object.keys(s)) delete s[k];
+    Object.assign(s, keep, { action: { action: "log", with: { message: "Hello" } }, if: { if: ["eq", "${vars.name}", "value"], then: [], else: [] }, for_each: { for_each: "${vars.items}", as: "item", do: [] }, try: { try: [], rescue: [] } }[pick.value]);
+  });
+  box.append(make("label", {}, "Kind", pick), field("Id (to use its result as ${steps.id})", s.id, put(s, "id")));
+  if (kind === "action") {
+    const act = make("select"); for (const a of new Set([...boot.actions, s.action])) act.append(new Option(a, a, false, a === s.action));
+    act.onchange = () => change(() => (s.action = act.value));
+    const err = make("select"); err.append(new Option("Stop the workflow", "fail"), new Option("Continue", "continue", false, s.on_error === "continue"));
+    err.onchange = () => change(() => put(s, "on_error")(err.value === "fail" ? undefined : err.value));
+    box.append(make("label", {}, "Action", act), field("Settings (JSON)", s.with || {}, put(s, "with"), 2), field("Only when (condition)", s.when, put(s, "when"), 1), field("Retry (JSON)", s.retry, put(s, "retry"), 2), make("label", {}, "If it fails", err));
+  } else if (kind === "if") box.append(field("Condition", s.if, v => (s.if = v ?? true), 2));
+  else if (kind === "for_each") box.append(field("List", s.for_each, v => (s.for_each = v ?? []), 1), field("Item name", s.as, put(s, "as")), field("Only when (condition)", s.when, put(s, "when"), 1));
+  box.append(field("Note", s.note, put(s, "note")), make("p", { id: "problem", role: "alert" }));
+}
+function strip(s) { delete s.id; for (const [k] of BRANCHES[kindOf(s)] || []) (s[k] || []).forEach(strip); }
+function draw() {
+  if (picked && !find(picked)) picked = null;
+  $("title").textContent = flow.name; $("undo").disabled = !past.length;
+  $("flow").replaceChildren(list(flow.steps), adder(() => flow.steps));
+  side();
+}
+$("undo").onclick = () => { flow = JSON.parse(past.pop()); picked = null; draw(); };
+$("open").onclick = () => $("file").click();
+$("file").onchange = async e => {
+  try { const w = JSON.parse(await e.target.files[0].text()); if (!w || !Array.isArray(w.steps)) throw Error("it has no steps"); change(() => { flow = w; picked = null; }); }
+  catch (err) { $("problem").textContent = "Cannot open this file: " + err.message; }
+  e.target.value = "";
+};
+$("save").onclick = () => {
+  const a = make("a", { download: flow.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".json", href: "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(flow, null, 2) + "\n") });
+  a.click();
+};
+draw();
+</script>
+</html>

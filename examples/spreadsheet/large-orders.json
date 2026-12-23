@@ -1,0 +1,31 @@
+{
+  "name": "Large orders",
+  "description": "Pick the large orders out of a sales sheet and warn when there are none.",
+  "permissions": ["files.write=out"],
+  "vars": {
+    "input": "examples/spreadsheet/sales.csv",
+    "output": "out/large-orders.csv",
+    "minimum": 200
+  },
+  "steps": [
+    { "id": "sales", "action": "csv.read", "with": { "path": "${vars.input}" } },
+    {
+      "id": "large",
+      "action": "csv.filter",
+      "with": { "rows": "${steps.sales.rows}", "column": "amount", "op": "ge", "value": "${vars.minimum}" }
+    },
+    {
+      "id": "any",
+      "if": ["empty", "${steps.large}"],
+      "then": [{ "action": "log", "with": { "level": "warn", "message": "no order reaches ${vars.minimum}" } }],
+      "else": [
+        {
+          "id": "save",
+          "action": "csv.write",
+          "with": { "path": "${vars.output}", "rows": "${steps.large}", "columns": "${steps.sales.columns}" }
+        },
+        { "action": "log", "with": { "message": "${steps.large.count} large orders saved to ${vars.output}" } }
+      ]
+    }
+  ]
+}

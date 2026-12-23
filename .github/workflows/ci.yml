@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python git
+      - name: Build
+        shell: msys2 {0}
+        run: |
+          make -j4 PYTHON=python 2>&1 | tee build.log; test "${PIPESTATUS[0]}" = 0 || { grep -E "error|undefined" build.log | head -8 | sed "s/^/::error::/"; exit 1; }
+          make check PYTHON=python
+      - name: Test (desktop, browser, Task Scheduler)
+        shell: pwsh
+        env:
+          PA_REQUIRE: browser,desktop
+        run: |
+          $env:PATH = "$env:CHROMEWEBDRIVER;$env:PATH"
+          python tests/run.py
+      - name: Package
+        shell: pwsh
+        run: python scripts/package.py
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: dist/* }
+
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install a virtual desktop
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb openbox python3-tk libxtst6 x11-xserver-utils
+      - name: Build
+        run: |
+          make -j4 2>&1 | tee build.log; test "${PIPESTATUS[0]}" = 0 || { grep -E "error|undefined" build.log | head -8 | sed "s/^/::error::/"; exit 1; }
+          make check fmt-check
+      - name: Build POORIA Vision
+        run: |
+          python3 scripts/fetch-pooria.py vision
+          python3 -m venv .venv
+          .venv/bin/pip install -q numpy opencv-contrib-python-headless onnxruntime
+          make -C third_party/pooria-vision -j4
+      - name: Test (desktop, browser, Vision)
+        env:
+          PA_REQUIRE: browser,desktop,vision
+          POORIA_VISION_BIN: ${{ github.workspace }}/third_party/pooria-vision/pooria-vision
+          POORIA_VISION_PYTHON: ${{ github.workspace }}/.venv/bin/python
+        run: xvfb-run -a -s "-screen 0 1280x900x24" sh -c 'openbox & sleep 1; /usr/bin/python3 tests/run.py'
+      - name: Package
+        run: python3 scripts/package.py
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: dist/* }
+
+  sanitizers:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb openbox python3-tk libxtst6
+      - name: Tests under AddressSanitizer and UBSan
+        env:
+          PA_REQUIRE: browser,desktop
+        run: xvfb-run -a -s "-screen 0 1280x900x24" sh -c 'openbox & sleep 1; make asan PYTHON=/usr/bin/python3'
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Build
+        run: |
+          make -j4 CC=clang 2>&1 | tee build.log; test "${PIPESTATUS[0]}" = 0 || { grep -E "error|undefined" build.log | head -8 | sed "s/^/::error::/"; exit 1; }
+          make check
+      - name: Test (desktop, browser)
+        env:
+          PA_REQUIRE: browser,desktop
+        run: PATH="$CHROMEWEBDRIVER:$PATH" python3 tests/run.py
+      - name: Package
+        run: python3 scripts/package.py
+      - uses: actions/upload-artifact@v4
+        with: { name: macos, path: dist/* }

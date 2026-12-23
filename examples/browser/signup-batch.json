@@ -1,0 +1,41 @@
+{
+  "name": "Sign up from a list",
+  "description": "Enter every row of a CSV file into a web form, then save proof of what was entered.",
+  "permissions": ["browser=<host of the page>", "files.write=out"],
+  "vars": {
+    "page": "http://127.0.0.1:8000/examples/testing/signup.html",
+    "people": "examples/browser/people.csv",
+    "headless": true,
+    "browser_args": []
+  },
+  "steps": [
+    { "id": "people", "action": "csv.read", "with": { "path": "${vars.people}" } },
+    {
+      "id": "open",
+      "action": "browser.open",
+      "with": { "url": "${vars.page}", "headless": "${vars.headless}", "args": "${vars.browser_args}" },
+      "retry": { "attempts": 3, "delay_ms": 1000, "on": ["browser"] }
+    },
+    {
+      "id": "each",
+      "for_each": "${steps.people.rows}",
+      "as": "person",
+      "do": [
+        {
+          "action": "browser.fill",
+          "with": {
+            "form": "#signup",
+            "fields": { "name": "${vars.person.name}", "email": "${vars.person.email}", "session": "${vars.person.session}" },
+            "submit": true
+          }
+        }
+      ]
+    },
+    { "action": "browser.wait", "with": { "selector": "#result" } },
+    { "id": "entered", "action": "browser.texts", "with": { "selector": "#list li" } },
+    { "id": "complete", "action": "assert", "with": { "that": ["eq", "${steps.entered.count}", "${steps.people.rows.count}"] } },
+    { "action": "files.write", "with": { "path": "out/entered.json", "text": "${steps.entered}" } },
+    { "action": "browser.screenshot", "with": { "path": "out/signup.png" } }
+  ],
+  "on_failure": [{ "action": "log", "with": { "level": "error", "message": "sign-up stopped: ${error.message}" } }]
+}

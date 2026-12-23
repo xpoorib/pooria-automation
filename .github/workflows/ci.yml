@@ -47,9 +47,9 @@ jobs:
           $env:PATH = "C:\Windows\System32;C:\Windows"
           $pkg = Get-Item $env:RUNNER_TEMP/pkg/pooria-automation-*
           & "$pkg/pooria-automation.exe" doctor
-          if ($LASTEXITCODE) { exit 1 }
+          if ($LASTEXITCODE) { "::error::doctor exited with $LASTEXITCODE"; exit 1 }
           & "$pkg/pooria-automation.exe" workflow plan "$pkg/examples/spreadsheet/large-orders.json"
-          if ($LASTEXITCODE) { exit 1 }
+          if ($LASTEXITCODE) { "::error::workflow plan exited with $LASTEXITCODE"; exit 1 }
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: dist/* }
 

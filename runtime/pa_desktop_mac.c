@@ -4,8 +4,11 @@
 #ifdef __APPLE__
 #include "pa.h"
 
+/* Carbon and the language both have a type named Cell. */
+#define Cell MacCell
 #include <ApplicationServices/ApplicationServices.h>
 #include <Carbon/Carbon.h>
+#undef Cell
 #include <dlfcn.h>
 #include <ctype.h>
 #include <strings.h>

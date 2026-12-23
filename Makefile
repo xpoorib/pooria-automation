@@ -12,7 +12,7 @@ LIBS    := -lm
 
 ifneq (,$(filter Windows_NT,$(OS))$(findstring _NT,$(UNAME)))
 EXE  := .exe
-LIBS += -Wl,--stack,33554432 -lws2_32 -lgdi32 -luser32 -lshell32 -ladvapi32 -lpsapi
+LIBS += -static -Wl,--stack,33554432 -lws2_32 -lgdi32 -luser32 -lshell32 -ladvapi32 -lpsapi
 else ifeq ($(UNAME),Darwin)
 LIBS += -framework ApplicationServices -framework Carbon -framework CoreFoundation
 else

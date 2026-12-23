@@ -200,8 +200,8 @@ int pd_pixel(int x, int y, int c[3], char *err, size_t n) {
   return 0;
 }
 static int num(CFDictionaryRef d, CFStringRef k) { int v = 0; CFNumberRef x = CFDictionaryGetValue(d, k); if (x) CFNumberGetValue(x, kCFNumberIntType, &v); return v; }
-int pd_win_list(PaWin **out, int *count, char *err, size_t n) {
-  CFArrayRef a = CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID);
+static int win_list(CGWindowListOption which, PaWin **out, int *count, char *err, size_t n) {
+  CFArrayRef a = CGWindowListCopyWindowInfo(which | kCGWindowListExcludeDesktopElements, kCGNullWindowID);
   if (!a) { snprintf(err, n, "no window server session"); return -1; }
   CFIndex k = CFArrayGetCount(a);
   PaWin *ws = por_calloc((size_t)k + 1, sizeof *ws);
@@ -229,13 +229,15 @@ int pd_win_list(PaWin **out, int *count, char *err, size_t n) {
   *count = c;
   return 0;
 }
+int pd_win_list(PaWin **out, int *count, char *err, size_t n) { return win_list(kCGWindowListOptionOnScreenOnly, out, count, err, n); }
 void pd_win_free(PaWin *w, int n) { for (int i = 0; i < n; i++) { free(w[i].title); free(w[i].app); } free(w); }
-/* The public AX API has no window ids: match on owner plus frame. */
-static AXUIElementRef ax_window(int64_t id, pid_t *pid, char *err, size_t n) {
+/* The public AX API has no window ids: match on owner plus frame. Minimized
+   windows count too, or they could not be restored. */
+static AXUIElementRef ax_match(int64_t id, pid_t *pid, char *err, size_t n) {
   PaWin *ws = NULL;
   int k = 0;
   AXUIElementRef found = NULL;
-  if (pd_win_list(&ws, &k, err, n)) return NULL;
+  if (win_list(kCGWindowListOptionAll, &ws, &k, err, n)) return NULL;
   for (int i = 0; i < k && !found; i++) {
     if (ws[i].id != id) continue;
     *pid = ws[i].pid;
@@ -259,6 +261,12 @@ static AXUIElementRef ax_window(int64_t id, pid_t *pid, char *err, size_t n) {
   pd_win_free(ws, k);
   if (!found) snprintf(err, n, "no such window (or it is not accessible)");
   return found;
+}
+/* Both sides report a move or an animation at slightly different times. */
+static AXUIElementRef ax_window(int64_t id, pid_t *pid, char *err, size_t n) {
+  AXUIElementRef e = NULL;
+  for (int i = 0; i < 20 && !(e = ax_match(id, pid, err, n)); i++) usleep(100000);
+  return e;
 }
 int pd_win_op(int64_t id, const char *op, int x, int y, int w, int h, char *err, size_t n) {
   if (!trusted(err, n)) return -1;

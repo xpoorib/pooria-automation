@@ -82,6 +82,15 @@ print(JSON.stringify({ "placed": reported()["size"] })).
 for w in Window.find("PA Target") do
   print(JSON.stringify({ "window": w })).
 end
+Window.minimize(id).
+print(JSON.stringify({ "minimized": Retry.until(function() as Bool
+  return reported()["state"] == "iconic".
+  end, 10000, 50) })).
+Window.restore(id).
+print(JSON.stringify({ "restored": Retry.until(function() as Bool
+  return reported()["state"] == "normal".
+  end, 10000, 50) })).
+Time.sleep(700).
 Window.close(id).
 Time.sleep(700).
 print(JSON.stringify({ "left": len(Window.find("PA Target")) })).

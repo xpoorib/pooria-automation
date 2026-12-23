@@ -576,6 +576,7 @@ class Desktop(Case):
         self.assertEqual(png(self.dir / "all.png")[0] % got["screen"]["width"], 0)
         self.assertTrue(abs(got["placed"][0] - 500) < 40 and abs(got["placed"][1] - 340) < 60, info)
         self.assertIn(got["window"]["pid"], (p.pid, 0) if sys.platform == "linux" else (p.pid,), info)  # Tk sets no pid on X11
+        self.assertTrue(got["minimized"] and got["restored"], info)
         self.assertEqual(got["left"], 0)
         self.assertNotIn("Größe", (self.state / "history.jsonl").read_text(encoding="utf-8"))
 

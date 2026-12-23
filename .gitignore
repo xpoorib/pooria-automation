@@ -1,0 +1,14 @@
+/pooria-automation
+/pooria-automation.exe
+/build/
+/third_party/
+/dist/
+/out/
+*.pbc
+.pooria/
+__pycache__/
+.venv/
+.DS_Store
+*.swp
+/build.log
+*.pdb

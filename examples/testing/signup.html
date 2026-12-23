@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Workshop sign-up</title>
+<style>body{font:16px/1.5 system-ui;margin:2rem auto;max-width:30rem}label{display:block;margin:.6rem 0}</style>
+<h1>Workshop sign-up</h1>
+<form id="signup">
+  <label>Name <input name="name" required></label>
+  <label>Email <input name="email" type="email" required></label>
+  <label>Session
+    <select name="session"><option value="">Choose</option><option value="am">Morning</option><option value="pm">Afternoon</option></select></label>
+  <label><input name="lunch" type="checkbox"> I would like lunch</label>
+  <label>Pace <input name="pace" type="radio" value="slow"> slow <input name="pace" type="radio" value="fast"> fast</label>
+  <label>Notes <textarea name="notes"></textarea></label>
+  <button>Sign up</button>
+</form>
+<ul id="list"></ul>
+<p id="result" role="status" hidden></p>
+<script>
+  document.getElementById("signup").addEventListener("submit", e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.target));
+    const li = document.createElement("li");
+    li.textContent = `${d.name}, ${d.session}, ${d.lunch ? "lunch" : "no lunch"}, ${d.pace}, ${d.notes}`;
+    document.getElementById("list").append(li);
+    setTimeout(() => { const r = document.getElementById("result"); r.hidden = false; r.textContent = `Thank you, ${d.name}!`; }, 300);
+  });
+</script>
+</html>

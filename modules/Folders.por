@@ -133,6 +133,7 @@ function walk(root as Text) as List[Any]
   return out.
 end
 
+# All folders under a folder, as relative paths.
 function subfolders(root as Text) as List[Any]
   let out as List[Any] be [].
   walk_into(root, "", out, true, 0).

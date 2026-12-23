@@ -102,6 +102,7 @@ function quote(value as Any, separator as Text) as Text
   return t.
 end
 
+# Rows as CSV text with a header line.
 function stringify(rows as List[Any], columns as List[Any], separator as Text) as Text
   let lines as List[Any] be [].
   let head as List[Any] be [].
@@ -124,10 +125,12 @@ function stringify(rows as List[Any], columns as List[Any], separator as Text) a
   return Strings.join(lines, "\n") + "\n".
 end
 
+# Read a comma-separated file: columns and rows.
 function read(path as Text) as Map[Any, Any]
   return parse(Files.read(path), ",").
 end
 
+# Write rows as a comma-separated file.
 function write(path as Text, rows as List[Any], columns as List[Any]) as Void
   Files.write(path, stringify(rows, columns, ",")).
 end
@@ -155,6 +158,7 @@ function without_formulas(rows as List[Any]) as List[Any]
   return out.
 end
 
+# Can this text be read as a number?
 function is_number(t as Text) as Bool
   attempt
     let n be to_num(Strings.trim(t)).

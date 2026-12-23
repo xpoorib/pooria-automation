@@ -24,6 +24,7 @@ function info() as Map[Any, Any]
   return call("info", {}).
 end
 
+# "windows", "linux" or "macos".
 function os() as Text
   return Conversion.expect_text(info()["os"]).
 end
@@ -33,6 +34,7 @@ function args() as List[Any]
   return Conversion.expect_list(info()["args"]).
 end
 
+# Is this a dry run?
 function dry_run() as Bool
   return Conversion.expect_bool(info()["dry_run"]).
 end
@@ -52,6 +54,7 @@ function require(permission as Text, target as Text) as Bool
   return not Conversion.expect_bool(call("require", { "cap": permission, "target": target })["simulate"]).
 end
 
+# Every permission with name, about, scoped and granted.
 function permissions() as List[Any]
   return Conversion.expect_list(call("permissions", {})["permissions"]).
 end
@@ -64,6 +67,7 @@ function opt(options as Map[Any, Any], key as Text, fallback as Any) as Any
   return fallback.
 end
 
+# An option as Text; `fallback` when it is missing or nil.
 function opt_text(options as Map[Any, Any], key as Text, fallback as Text) as Text
   let v be opt(options, key, fallback).
   if type_of(v) == "Text" then
@@ -72,6 +76,7 @@ function opt_text(options as Map[Any, Any], key as Text, fallback as Text) as Te
   return to_text(v).
 end
 
+# An option as Int; anything else raises.
 function opt_int(options as Map[Any, Any], key as Text, fallback as Int) as Int
   let v be opt(options, key, fallback).
   if type_of(v) != "Int" then
@@ -80,6 +85,7 @@ function opt_int(options as Map[Any, Any], key as Text, fallback as Int) as Int
   return Conversion.expect_int(v).
 end
 
+# An option as Bool; anything else raises.
 function opt_bool(options as Map[Any, Any], key as Text, fallback as Bool) as Bool
   let v be opt(options, key, fallback).
   if type_of(v) != "Bool" then
@@ -88,10 +94,12 @@ function opt_bool(options as Map[Any, Any], key as Text, fallback as Bool) as Bo
   return Conversion.expect_bool(v).
 end
 
+# A List option, [] when missing.
 function opt_list(options as Map[Any, Any], key as Text) as List[Any]
   return Conversion.expect_list(opt(options, key, [])).
 end
 
+# A Map option, {} when missing.
 function opt_map(options as Map[Any, Any], key as Text) as Map[Any, Any]
   return Conversion.expect_map(opt(options, key, {})).
 end

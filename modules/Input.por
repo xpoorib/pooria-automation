@@ -7,10 +7,12 @@ use Collections.
 use Conversion.
 use Strings.
 
+# Pointer position: x, y.
 function position() as Map[Any, Any]
   return Auto.call("mouse.position", {}).
 end
 
+# Move the pointer.
 function move(x as Int, y as Int) as Void
   Auto.call("mouse.move", { "x": x, "y": y, "ms": 0 }).
 end
@@ -20,25 +22,30 @@ function glide(x as Int, y as Int, ms as Int) as Void
   Auto.call("mouse.move", { "x": x, "y": y, "ms": ms }).
 end
 
+# Click "left", "middle" or "right" where the pointer is.
 function press_button(button as Text, count as Int) as Void
   Auto.call("mouse.button", { "button": button, "action": "click", "count": count }).
 end
 
+# Move to a point and click.
 function click(x as Int, y as Int) as Void
   move(x, y).
   press_button("left", 1).
 end
 
+# Move to a point and double-click.
 function double_click(x as Int, y as Int) as Void
   move(x, y).
   press_button("left", 2).
 end
 
+# Move to a point and right-click.
 function right_click(x as Int, y as Int) as Void
   move(x, y).
   press_button("right", 1).
 end
 
+# Drag with the left button; `ms` is how long it takes.
 function drag(x1 as Int, y1 as Int, x2 as Int, y2 as Int, ms as Int) as Void
   move(x1, y1).
   Auto.call("mouse.button", { "button": "left", "action": "down" }).

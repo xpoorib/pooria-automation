@@ -212,6 +212,7 @@ function on_page(b as Map[Any, Any], changing as Bool) as Bool
   return b["simulated"] == false and r["simulate"] == false.
 end
 
+# Load a page. The host must be granted.
 function go(b as Map[Any, Any], address as Text) as Void
   let r be Auto.call("browser.page", { "url": address, "mutating": true }).
   if b["simulated"] == true or r["simulate"] == true then
@@ -221,18 +222,21 @@ function go(b as Map[Any, Any], address as Text) as Void
   send(b, "POST", "/url", { "url": address }).
 end
 
+# Go back one page.
 function back(b as Map[Any, Any]) as Void
   if on_page(b, true) then
     send(b, "POST", "/back", {}).
   end
 end
 
+# Load the page again.
 function reload(b as Map[Any, Any]) as Void
   if on_page(b, true) then
     send(b, "POST", "/refresh", {}).
   end
 end
 
+# Title of the page.
 function title(b as Map[Any, Any]) as Text
   if on_page(b, false) then
     return Conversion.expect_text(send(b, "GET", "/title", nil)).
@@ -274,6 +278,7 @@ function find_all(b as Map[Any, Any], selector as Text) as List[Any]
   return out.
 end
 
+# Is there at least one match right now? Does not wait.
 function exists(b as Map[Any, Any], selector as Text) as Bool
   return len(find_all(b, selector)) > 0.
 end
@@ -315,6 +320,7 @@ function act(b as Map[Any, Any], selector as Text, path as Text, params as Map[A
   end
 end
 
+# Click the first visible match, waiting up to 10 seconds for it.
 function click(b as Map[Any, Any], selector as Text) as Void
   act(b, selector, "click", {}).
 end
@@ -362,6 +368,7 @@ function texts(b as Map[Any, Any], selector as Text) as List[Any]
   return out.
 end
 
+# An HTML attribute of the first match, "" when it has none.
 function attribute(b as Map[Any, Any], selector as Text, name as Text) as Text
   let v be read_element(b, selector, "attribute/" + name).
   if type_of(v) == "Nil" then

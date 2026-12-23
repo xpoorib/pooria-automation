@@ -85,6 +85,7 @@ function draw(g as Map[Any, Any], steps as List[Any], ends as List[Any]) as List
   return open_ends.
 end
 
+# A Mermaid flowchart of a workflow.
 function mermaid(definition as Map[Any, Any]) as Text
   let g as Map[Any, Any] be { "n": 0, "out": [] }.
   draw(g, Conversion.expect_list(definition["steps"]), []).

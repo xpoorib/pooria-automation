@@ -2,7 +2,7 @@
 #
 #   ollama serve & ollama pull llama3.2
 #   pooria-automation --allow network=127.0.0.1:11434 --allow files.write=notes \
-#     --allow files.delete=notes run examples/ai/triage.por notes llama3.2
+#     run examples/ai/triage.por notes llama3.2
 #
 # The model only names a topic from the list. The moves are planned here,
 # shown, and carried out under the usual permissions.

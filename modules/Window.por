@@ -48,18 +48,22 @@ function act(id as Int, op as Text) as Void
   Auto.call("window.do", { "id": id, "op": op }).
 end
 
+# Bring a window to the front and give it the keyboard.
 function focus(id as Int) as Void
   act(id, "focus").
 end
 
+# Minimize a window.
 function minimize(id as Int) as Void
   act(id, "minimize").
 end
 
+# Maximize a window.
 function maximize(id as Int) as Void
   act(id, "maximize").
 end
 
+# Undo minimize or maximize.
 function restore(id as Int) as Void
   act(id, "restore").
 end
@@ -69,6 +73,7 @@ function close(id as Int) as Void
   act(id, "close").
 end
 
+# Move and resize a window.
 function place(id as Int, x as Int, y as Int, width as Int, height as Int) as Void
   Auto.call("window.do", { "id": id, "op": "move", "x": x, "y": y }).
   Auto.call("window.do", { "id": id, "op": "resize", "width": width, "height": height }).

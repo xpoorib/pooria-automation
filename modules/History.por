@@ -6,6 +6,7 @@ use Files.
 use JSON.
 use Strings.
 
+# Where the history file is.
 function path() as Text
   return Files.join(Conversion.expect_text(Auto.info()["state_dir"]), "history.jsonl").
 end
@@ -25,6 +26,7 @@ function events() as List[Any]
   return out.
 end
 
+# Events of one run, oldest first.
 function of_run(id as Text) as List[Any]
   return Collections.filter(events(), function(e as Map[Any, Any]) as Bool
     return e["run"] == id.

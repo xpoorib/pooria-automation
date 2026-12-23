@@ -27,7 +27,7 @@ OBJ  := $(CORE:%=$(B)/por_%.o) $(RT:%=$(B)/%.o) $(B)/main.o
 STAMP := $(POR)/.fetched
 AI    := third_party/pooria-ai
 
-.PHONY: all test check fmt-check asan clean install
+.PHONY: all docs test check fmt-check asan clean install
 all: $(BIN)
 
 $(STAMP): scripts/fetch-pooria.py
@@ -63,7 +63,11 @@ $(BIN): $(OBJ)
 check: $(BIN)
 	@for f in modules/*.por examples/*/*.por; do ./$(BIN) check $$f >/dev/null || exit 1; done; echo "all modules and examples compile"
 
+docs:
+	$(PYTHON) scripts/gen-api.py
+
 fmt-check: $(BIN)
+	$(PYTHON) scripts/gen-api.py --check
 	./$(BIN) fmt --check modules examples tests 
 
 test: $(BIN)

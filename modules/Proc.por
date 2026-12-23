@@ -55,6 +55,7 @@ function stop(pid as Int) as Void
   Auto.call("proc.kill", { "pid": pid, "force": false }).
 end
 
+# Stop a process at once, without letting it clean up.
 function kill(pid as Int) as Void
   Auto.call("proc.kill", { "pid": pid, "force": true }).
 end
@@ -64,6 +65,7 @@ function list() as List[Any]
   return Conversion.expect_list(Auto.call("proc.list", {})["processes"]).
 end
 
+# Running processes with exactly this name (".exe" is optional).
 function find(name as Text) as List[Any]
   return Collections.filter(list(), function(p as Map[Any, Any]) as Bool
     return p["name"] == name or p["name"] == name + ".exe".

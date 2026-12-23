@@ -10,6 +10,7 @@ use Files.
 use Folders.
 use Strings.
 
+# One plan entry. op is "move", "copy" or "delete".
 function step(op as Text, from_path as Text, to_path as Text) as Map[Any, Any]
   return { "op": op, "from": from_path, "to": to_path }.
 end
@@ -50,6 +51,7 @@ function move_all(files as List[Any], target as Text) as List[Any]
   return plan.
 end
 
+# Copy every given file into the folder `target`.
 function copy_all(files as List[Any], target as Text) as List[Any]
   let plan as List[Any] be [].
   for f in files do
@@ -58,6 +60,7 @@ function copy_all(files as List[Any], target as Text) as List[Any]
   return plan.
 end
 
+# Delete the given files or folders.
 function delete_all(files as List[Any]) as List[Any]
   let plan as List[Any] be [].
   for f in files do
@@ -94,6 +97,7 @@ function rename_all(files as List[Any], template as Text) as List[Any]
   return plan.
 end
 
+# A plan as readable text, one line per step.
 function describe(plan as List[Any]) as Text
   let lines as List[Any] be [].
   for item in plan do

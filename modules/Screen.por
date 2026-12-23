@@ -8,10 +8,12 @@ function size() as Map[Any, Any]
   return Auto.call("screen.size", {}).
 end
 
+# Save the whole desktop as a PNG.
 function capture(path as Text) as Void
   Auto.call("screen.capture", { "path": path }).
 end
 
+# Save part of the desktop as a PNG.
 function capture_area(path as Text, x as Int, y as Int, width as Int, height as Int) as Void
   if width <= 0 or height <= 0 then
     Auto.fail("fault", "Screen.capture_area: width and height must be positive").

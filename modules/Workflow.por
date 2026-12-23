@@ -31,6 +31,7 @@ function action(name as Text, work as Func) as Void
   set actions[name] to work.
 end
 
+# Names of all actions, sorted.
 function action_names() as List[Any]
   return Collections.sort(Collections.keys(actions)).
 end

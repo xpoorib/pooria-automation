@@ -9,6 +9,7 @@ use Time.
 
 native http_request(method as Text, url as Text, headers as Map[Any, Any], body as Text, timeout_ms as Int) as Map[Any, Any].
 
+# Percent-encode text for use in a URL.
 function url_encode(text as Text) as Text
   let out as List[Any] be [].
   for b in str_bytes(text) do
@@ -29,6 +30,7 @@ function str_bytes(text as Text) as List[Any]
   return bin_str_bytes(text).
 end
 
+# Add query parameters to a URL.
 function with_query(url as Text, query as Map[Any, Any]) as Text
   let parts as List[Any] be [].
   for k in Collections.sort(Collections.keys(query)) do
@@ -117,10 +119,12 @@ function request(method as Text, url as Text, options as Map[Any, Any]) as Map[A
   return out.
 end
 
+# GET with default options.
 function get(url as Text) as Map[Any, Any]
   return request("GET", url, {}).
 end
 
+# POST a value as JSON.
 function post_json(url as Text, value as Any) as Map[Any, Any]
   return request("POST", url, { "json": value }).
 end

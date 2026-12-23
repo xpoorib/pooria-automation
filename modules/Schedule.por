@@ -100,7 +100,7 @@ function due(expr as Text, date as Map[Any, Any]) as Bool
   return date_ok and allows(s["minute"], date["minute"]) and allows(s["hour"], date["hour"]) and allows(s["month"], date["month"]).
 end
 
-# Tasks for run().
+# Run `work` every `ms` milliseconds.
 function every(ms as Int, work as Func) as Map[Any, Any]
   if ms < 1 then
     Auto.fail("schedule", "Schedule.every: the interval must be positive").
@@ -108,6 +108,7 @@ function every(ms as Int, work as Func) as Map[Any, Any]
   return { "every": ms, "cron": "", "work": work, "next": Time.now() + ms, "last": "" }.
 end
 
+# Run `work` whenever a cron schedule is due, checked once per minute.
 function at(expr as Text, work as Func) as Map[Any, Any]
   parse(expr).
   return { "every": 0, "cron": expr, "work": work, "next": 0, "last": "" }.
@@ -166,7 +167,7 @@ function two(n as Any) as Text
   return t.
 end
 
-# schtasks arguments for a schedule. Task Scheduler cannot express every cron
+# The schtasks arguments for a schedule. Task Scheduler cannot express every cron
 # line; those it cannot raise an Error instead of running at the wrong time.
 function windows_trigger(expr as Text) as List[Any]
   let s be parse(expr).
@@ -275,6 +276,7 @@ function install(name as Text, expr as Text, argv as List[Any], allow as List[An
   end
 end
 
+# Remove a task registered with install().
 function remove(name as Text) as Void
   let known be false.
   for item in installed() do

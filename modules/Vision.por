@@ -22,6 +22,7 @@ function program() as Text
   return "pooria-vision".
 end
 
+# Is POORIA Vision installed?
 function available() as Bool
   return Proc.which(program()) != "".
 end

@@ -12,6 +12,7 @@ use Time.
 let settings as Map[Any, Any] be { "level": 1, "file": "" }.
 let names as List[Any] be ["debug", "info", "warn", "error"].
 
+# Lowest level to show: "debug", "info" (default), "warn" or "error".
 function level(name as Text) as Void
   let at be Collections.index_of(names, name).
   if at < 0 then
@@ -53,6 +54,7 @@ function redact(fields as Map[Any, Any]) as Map[Any, Any]
   return out.
 end
 
+# Log with extra fields: write("info", "saved", { "rows": 3 }).
 function write(name as Text, message as Text, fields as Map[Any, Any]) as Void
   let at be Collections.index_of(names, name).
   if at < Conversion.expect_int(settings["level"]) then
@@ -71,18 +73,22 @@ function write(name as Text, message as Text, fields as Map[Any, Any]) as Void
   end
 end
 
+# Log a debug message.
 function debug(message as Text) as Void
   write("debug", message, {}).
 end
 
+# Log an informational message.
 function info(message as Text) as Void
   write("info", message, {}).
 end
 
+# Log a warning.
 function warn(message as Text) as Void
   write("warn", message, {}).
 end
 
+# Log an error. The script carries on.
 function error(message as Text) as Void
   write("error", message, {}).
 end

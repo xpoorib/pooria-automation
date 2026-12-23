@@ -1,10 +1,7 @@
 # Sort a folder into subfolders by file type.
 #
 #   pooria-automation --dry-run run examples/files/organize.por ~/Downloads
-#   pooria-automation --allow files.write=$HOME/Downloads \
-#     --allow files.delete=$HOME/Downloads run examples/files/organize.por ~/Downloads
-#
-# Moving a file needs files.delete as well, because it leaves its old place.
+#   pooria-automation --allow files.write=$HOME/Downloads run examples/files/organize.por ~/Downloads
 use Auto.
 use Batch.
 use Conversion.

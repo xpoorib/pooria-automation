@@ -695,6 +695,13 @@ void pa_run_end(int code) {
     if (G.need.len) fprintf(stderr, "[dry-run] a real run needs these grants:\n");
     for (int i = 0; i < G.need.len; i++) {
       Rule *r = G.need.items[i];
+      int covered = 0; /* list the narrowest set: skip what another line implies */
+      for (int k = 0; k < G.need.len && !covered; k++) {
+        Rule *q = G.need.items[k];
+        if (k == i || strcmp(q->cap, r->cap) || !q->scope) continue;
+        covered = !r->scope || (is_path_cap(r->cap) && strcmp(q->scope, r->scope) && path_under(r->scope, q->scope));
+      }
+      if (covered) continue;
       char t[700];
       clean_line(r->scope ? r->scope : "", t, sizeof t);
       fprintf(stderr, "  --allow \"%s%s%s\"\n", r->cap, *t ? "=" : "", t);

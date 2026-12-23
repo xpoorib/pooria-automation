@@ -101,12 +101,10 @@ static int exec_job(const char *name) {
   Json *a = j ? json_obj_get(j, "argv") : NULL;
   if (!a || a->kind != JSON_ARR) { json_free(j); return fail("damaged schedule file"); }
   if (chdir(json_get_str(j, "cwd", ".")) != 0) { json_free(j); return fail("the task's working directory is gone"); }
-  char **v = por_calloc((size_t)a->u.arr.len + 6, sizeof *v);
+  char **v = por_calloc((size_t)a->u.arr.len + 4, sizeof *v);
   int n = 0;
   v[n++] = (char *)"pooria-automation";
   v[n++] = (char *)"--no-prompt";
-  v[n++] = (char *)"--state-dir";
-  v[n++] = (char *)pa_state_dir();
   static const struct { const char *key; int (*fn)(const char *, char *, size_t); } F[] = {
       {"allow", pa_policy_allow}, {"deny", pa_policy_deny}, {"confirmed", pa_policy_yes}};
   for (int f = 0; f < 3; f++) {

@@ -10,8 +10,17 @@ root = tk.Tk()
 root.title("PA Target Window")
 root.geometry("420x300+120+110")
 clicks = []
+
+
+def select_all(event):
+    text.tag_add("sel", "1.0", "end-1c")
+    return "break"
+
+
 text = tk.Text(root, height=6, width=44)
 text.pack()
+# Tk's own meaning of this shortcut differs between platforms.
+text.bind("<Command-a>" if sys.platform == "darwin" else "<Control-a>", select_all)
 pad = tk.Canvas(root, width=400, height=150, background="#ff0000", highlightthickness=0)
 pad.pack()
 for number in (1, 2, 3):

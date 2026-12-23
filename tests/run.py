@@ -248,7 +248,7 @@ class Processes(Case):
     def test_timeout_kills_the_whole_tree(self):
         mark = self.dir / "late"
         (self.dir / "tree.py").write_text(
-            f"import subprocess,sys,time\nsubprocess.Popen([sys.executable,'-c',\"import time;time.sleep(3);open(r'{mark}','w')\"])\ntime.sleep(30)")
+            f"import subprocess,sys,time\nsubprocess.Popen([sys.executable,'-c',\"import time;time.sleep(3);open(r'{mark.as_posix()}','w')\"])\ntime.sleep(30)")
         t = time.time()
         r = self.py('let r be Proc.run(PY, ["tree.py"], { "timeout_ms": 700 }).\nprint(to_text(r["timed_out"]) + to_text(r["ok"])).\n', ok=True)
         self.assertLess(time.time() - t, 8)
@@ -414,6 +414,7 @@ class Crontab(Case):
         self.assertTrue(lines[1].startswith("30 2 * * * ") and lines[1].endswith("# pooria-automation:nightly"))
         # Run the stored line the way cron would: another folder, plain sh.
         r = subprocess.run(["sh", "-c", lines[1].split(" ", 5)[5]], cwd="/", capture_output=True, text=True)
+        self.assertTrue((self.dir / "ran.txt").exists(), r.stderr)
         self.assertEqual((self.dir / "ran.txt").read_text(), "it's")
         self.assertIn("permission denied: files.write", r.stderr)
         self.assertFalse((self.dir / "elsewhere.txt").exists())
@@ -574,7 +575,7 @@ class Desktop(Case):
         self.assertGreater(w, 400)
         self.assertEqual(png(self.dir / "all.png")[0] % got["screen"]["width"], 0)
         self.assertTrue(abs(got["placed"][0] - 500) < 40 and abs(got["placed"][1] - 340) < 60, info)
-        self.assertEqual(got["window"]["pid"], p.pid, info)
+        self.assertIn(got["window"]["pid"], (p.pid, 0) if sys.platform == "linux" else (p.pid,), info)  # Tk sets no pid on X11
         self.assertEqual(got["left"], 0)
         self.assertNotIn("Größe", (self.state / "history.jsonl").read_text(encoding="utf-8"))
 

@@ -488,7 +488,7 @@ const char *pa_state_dir(void) {
   free(raw);
   return G.state_dir;
 }
-void pa_set_state_dir(const char *d) { free(G.state_dir); G.state_dir = pa_abspath(d, 1); }
+void pa_set_state_dir(const char *d) { char *p = pa_abspath(d, 1); free(G.state_dir); G.state_dir = p; }
 
 static FILE *history_file(void) {
   if (G.hist) return G.hist;

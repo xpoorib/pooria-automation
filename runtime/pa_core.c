@@ -216,27 +216,20 @@ static char *canon_existing(const char *p) {
   return d;
 #endif
 }
-static int is_absolute(const char *p) {
-#ifdef _WIN32
-  return (isalpha((unsigned char)p[0]) && p[1] == ':') || p[0] == '/' || p[0] == '\\';
-#else
-  return p[0] == '/';
-#endif
-}
-
 static char *abspath_depth(const char *path, int follow_last, int depth) {
   Buf b;
   buf_init(&b);
 #ifdef _WIN32
+  (void)depth;
   wchar_t w[4096], full[4096];
-  if (MultiByteToWideChar(CP_UTF8, 0, path, -1, w, 4096) && GetFullPathNameW(w, 4096, full, NULL)) {
-    char u[8192];
-    WideCharToMultiByte(CP_UTF8, 0, full, -1, u, sizeof u, NULL, NULL);
+  DWORD got = MultiByteToWideChar(CP_UTF8, 0, path, -1, w, 4096) ? GetFullPathNameW(w, 4096, full, NULL) : 0;
+  char u[4096 * 3 + 1];
+  if (got && got < 4096 && WideCharToMultiByte(CP_UTF8, 0, full, -1, u, sizeof u, NULL, NULL)) {
     for (char *q = u; *q; q++) if (*q == '\\') *q = '/';
     buf_puts(&b, u);
-  } else buf_puts(&b, path);
+  } else buf_puts(&b, "?:/unresolvable"); /* too long to resolve: matches no scope */
 #else
-  if (!is_absolute(path)) {
+  if (path[0] != '/') {
     char *cwd = fs_cwd();
     buf_puts(&b, cwd ? cwd : "/");
     free(cwd);

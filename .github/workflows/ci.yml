@@ -40,6 +40,16 @@ jobs:
       - name: Package
         shell: pwsh
         run: python scripts/package.py
+      - name: The packaged program runs without MSYS2
+        shell: pwsh
+        run: |
+          Expand-Archive (Get-Item dist/*.zip) -DestinationPath $env:RUNNER_TEMP/pkg
+          $env:PATH = "C:\Windows\System32;C:\Windows"
+          $pkg = Get-Item $env:RUNNER_TEMP/pkg/pooria-automation-*
+          & "$pkg/pooria-automation.exe" doctor
+          if ($LASTEXITCODE) { exit 1 }
+          & "$pkg/pooria-automation.exe" workflow plan "$pkg/examples/spreadsheet/large-orders.json"
+          if ($LASTEXITCODE) { exit 1 }
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: dist/* }
 
@@ -69,7 +79,10 @@ jobs:
           POORIA_VISION_PYTHON: ${{ github.workspace }}/.venv/bin/python
         run: xvfb-run -a -s "-screen 0 1280x900x24" sh -c 'openbox & sleep 1; /usr/bin/python3 tests/run.py'
       - name: Package
-        run: python3 scripts/package.py
+        run: |
+          python3 scripts/package.py
+          mkdir "$RUNNER_TEMP/pkg" && tar xzf dist/*.tar.gz -C "$RUNNER_TEMP/pkg"
+          cd "$RUNNER_TEMP"/pkg/pooria-automation-* && ./pooria-automation doctor && ./pooria-automation workflow plan examples/spreadsheet/large-orders.json
       - uses: actions/upload-artifact@v4
         with: { name: linux, path: dist/* }
 
@@ -102,6 +115,9 @@ jobs:
           PA_REQUIRE: browser,desktop
         run: PATH="$CHROMEWEBDRIVER:$PATH" python3 tests/run.py
       - name: Package
-        run: python3 scripts/package.py
+        run: |
+          python3 scripts/package.py
+          mkdir "$RUNNER_TEMP/pkg" && tar xzf dist/*.tar.gz -C "$RUNNER_TEMP/pkg"
+          cd "$RUNNER_TEMP"/pkg/pooria-automation-* && ./pooria-automation doctor && ./pooria-automation workflow plan examples/spreadsheet/large-orders.json
       - uses: actions/upload-artifact@v4
         with: { name: macos, path: dist/* }

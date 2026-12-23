@@ -140,3 +140,7 @@ check.raises("no grants by default", "permission", "files.write", function() as 
   Files.write("should-not-exist.txt", "x").
     return nil.
     end).
+# ---- which step failed ----
+let blame be Workflow.run({ "name": "blame", "vars": { "seen": "" }, "steps": [{ "try": [{ "id": "first", "action": "fail", "with": { "message": "one" } }], "rescue": [{ "action": "set", "with": { "seen": "${error.step}" } }] }, { "try": [{ "id": "second", "action": "fail", "with": { "message": "two" } }], "finally": [{ "id": "tidy", "action": "wait", "with": { "ms": 0 } }] }], "on_failure": [{ "action": "set", "with": { "seen": "${vars.seen} ${error.step}" } }] }, {}).
+check.equal("rescue and on_failure know the failed step", Conversion.expect_map(blame["vars"])["seen"], "first second").
+check.equal("a rescued failure is not blamed later", Conversion.expect_map(blame["error"])["step"], "second").

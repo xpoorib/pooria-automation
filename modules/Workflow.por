@@ -401,6 +401,7 @@ function run_steps(steps as List[Any], where as Text, state as Map[Any, Any]) as
     set n to n + 1.
     let s be Conversion.expect_map(item).
     let label be Auto.opt_text(s, "id", where + to_text(n)).
+    set state["at"] to label.
     if Collections.has(s, "when") and not test(s["when"], state) then
       note(state, label, "skipped", Time.now(), "").
     else if Collections.has(s, "action") then
@@ -433,11 +434,13 @@ end
 function run_try(s as Map[Any, Any], label as Text, state as Map[Any, Any]) as Void
   let kind be "".
   let message be "".
+  let failed_at as Any be label.
   attempt
     run_steps(Conversion.expect_list(s["try"]), label + ".try.", state).
   rescue e as Error
     let fatal be Collections.contains(["permission", "declined", "failsafe"], e.kind).
-    set state["error"] to { "step": label, "kind": e.kind, "message": e.message }.
+    set failed_at to state["at"].
+    set state["error"] to { "step": failed_at, "kind": e.kind, "message": e.message }.
     if fatal or not Collections.has(s, "rescue") then
       set kind to e.kind.
       set message to e.message.
@@ -445,6 +448,7 @@ function run_try(s as Map[Any, Any], label as Text, state as Map[Any, Any]) as V
       attempt
         run_steps(Conversion.expect_list(s["rescue"]), label + ".rescue.", state).
       rescue again as Error
+        set failed_at to state["at"].
         set kind to again.kind.
         set message to again.message.
       end
@@ -452,6 +456,7 @@ function run_try(s as Map[Any, Any], label as Text, state as Map[Any, Any]) as V
   end
   run_steps(Auto.opt_list(s, "finally"), label + ".finally.", state).
   if kind != "" then
+    set state["at"] to failed_at.
     Auto.fail(kind, message).
   end
 end
@@ -463,7 +468,7 @@ function run(definition as Map[Any, Any], vars as Map[Any, Any]) as Map[Any, Any
   if len(found) > 0 then
     Auto.fail("workflow", Strings.join(found, "\n")).
   end
-  let state as Map[Any, Any] be { "name": definition["name"], "vars": {}, "steps": {}, "log": [], "error": nil, "browser": nil }.
+  let state as Map[Any, Any] be { "name": definition["name"], "vars": {}, "steps": {}, "log": [], "error": nil, "browser": nil, "at": "" }.
   let known as Map[Any, Any] be {}.
   set state["vars"] to known.
   let defaults be Auto.opt_map(definition, "vars").
@@ -484,13 +489,14 @@ function run(definition as Map[Any, Any], vars as Map[Any, Any]) as Map[Any, Any
     run_steps(Conversion.expect_list(definition["steps"]), "steps.", state).
   rescue e as Error
     set ok to false.
-    set state["error"] to { "step": "", "kind": e.kind, "message": e.message }.
+    let failure as Map[Any, Any] be { "step": state["at"], "kind": e.kind, "message": e.message }.
+    set state["error"] to failure.
     attempt
       run_steps(Auto.opt_list(definition, "on_failure"), "on_failure.", state).
     rescue again as Error
       Log.error("on_failure also failed: " + again.message).
     end
-    set state["error"] to { "step": last_failed(state), "kind": e.kind, "message": e.message }.
+    set state["error"] to failure.
   end
   close_browser(state).
   let error as Any be nil.
@@ -499,17 +505,6 @@ function run(definition as Map[Any, Any], vars as Map[Any, Any]) as Map[Any, Any
   end
   Auto.call("history", { "event": "workflow.end", "fields": { "workflow": definition["name"], "ok": ok, "ms": Time.now() - started } }).
   return { "ok": ok, "steps": state["steps"], "vars": state["vars"], "log": state["log"], "error": error }.
-end
-
-function last_failed(state as Map[Any, Any]) as Text
-  let name be "".
-  for item in Conversion.expect_list(state["log"]) do
-    let entry be Conversion.expect_map(item).
-    if entry["status"] == "failed" and name == "" then
-      set name to Conversion.expect_text(entry["step"]).
-    end
-  end
-  return name.
 end
 
 function close_browser(state as Map[Any, Any]) as Void

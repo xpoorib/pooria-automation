@@ -18,8 +18,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - uses: msys2/setup-msys2@v2
         with:
@@ -50,14 +50,14 @@ jobs:
           if ($LASTEXITCODE) { "::error::doctor exited with $LASTEXITCODE"; exit 1 }
           & "$pkg/pooria-automation.exe" workflow plan "$pkg/examples/spreadsheet/large-orders.json"
           if ($LASTEXITCODE) { "::error::workflow plan exited with $LASTEXITCODE"; exit 1 }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: windows, path: dist/* }
 
   linux:
     runs-on: ubuntu-22.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install a virtual desktop
         run: |
           sudo apt-get update
@@ -83,14 +83,14 @@ jobs:
           python3 scripts/package.py
           mkdir "$RUNNER_TEMP/pkg" && tar xzf dist/*.tar.gz -C "$RUNNER_TEMP/pkg"
           cd "$RUNNER_TEMP"/pkg/pooria-automation-* && ./pooria-automation doctor && ./pooria-automation workflow plan examples/spreadsheet/large-orders.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: linux, path: dist/* }
 
   sanitizers:
     runs-on: ubuntu-22.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xvfb openbox python3-tk libxtst6
@@ -100,11 +100,18 @@ jobs:
         run: xvfb-run -a -s "-screen 0 1280x900x24" sh -c 'openbox & sleep 1; make asan PYTHON=/usr/bin/python3'
 
   macos:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, os: macos-15 }
+          - { arch: x86_64, os: macos-15-intel }
+    name: macos (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - name: Build
         run: |
@@ -119,5 +126,5 @@ jobs:
           python3 scripts/package.py
           mkdir "$RUNNER_TEMP/pkg" && tar xzf dist/*.tar.gz -C "$RUNNER_TEMP/pkg"
           cd "$RUNNER_TEMP"/pkg/pooria-automation-* && ./pooria-automation doctor && ./pooria-automation workflow plan examples/spreadsheet/large-orders.json
-      - uses: actions/upload-artifact@v4
-        with: { name: macos, path: dist/* }
+      - uses: actions/upload-artifact@v7
+        with: { name: "macos-${{ matrix.arch }}", path: dist/* }

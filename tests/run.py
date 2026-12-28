@@ -113,7 +113,7 @@ class Case(unittest.TestCase):
         return r
 
     def script(self, code, *options, args=(), **kw):
-        path = self.dir / "script.por"
+        path = self.dir / "script.pooria"
         path.write_text(code, encoding="utf-8")
         return self.pa(*options, "run", path, *args, **kw)
 
@@ -299,9 +299,9 @@ class Web(Case):
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
-        self.port = self.server.server_port
-        self.base = f"http://127.0.0.1:{self.port}"
-        self.net = ["--allow", f"network=127.0.0.1:{self.port}"]
+        self.pooriat = self.server.server_port
+        self.base = f"http://127.0.0.1:{self.pooriat}"
+        self.net = ["--allow", f"network=127.0.0.1:{self.pooriat}"]
 
     def rest(self, expr, *options, **kw):
         return self.script(f"use Rest.\nuse JSON.\nprint(JSON.stringify({expr})).\n", *options, **kw)
@@ -341,7 +341,7 @@ class Web(Case):
         notes.mkdir()
         (notes / "a.txt").write_text("Invoice 7 is due")
         (notes / "b.txt").write_text("Your flight leaves at 9")
-        code = (ROOT / "examples/ai/triage.por").read_text().replace('{ "model": args[1] }', f'{{ "model": args[1], "base_url": "{self.base}/v1" }}')
+        code = (ROOT / "examples/ai/triage.pooria").read_text().replace('{ "model": args[1] }', f'{{ "model": args[1], "base_url": "{self.base}/v1" }}')
         opts = [*self.net, "--allow", "files.write=notes"]
         r = self.script(code, *opts, args=["notes", "m"], ok=True)
         self.assertEqual(sorted(p.relative_to(notes).as_posix() for p in notes.rglob("*.txt")), ["invoices/a.txt", "travel/b.txt"])
@@ -356,15 +356,15 @@ class Workflows(Case):
         sales = ROOT / "examples/spreadsheet"
         self.pa("--allow", "files.write=out", "workflow", "run", sales / "large-orders.json", "--var", f"input={sales / 'sales.csv'}", ok=True)
         self.assertEqual((self.dir / "out/large-orders.csv").read_text().count("\n"), 4)
-        self.pa("--allow", "files.write=out", "run", sales / "report.por", sales / "sales.csv", "out/r.csv", ok=True)
+        self.pa("--allow", "files.write=out", "run", sales / "report.pooria", sales / "sales.csv", "out/r.csv", ok=True)
         self.assertEqual((self.dir / "out/r.csv").read_text().splitlines()[1], "North,3,1054.75")
         inbox = self.dir / "inbox"
         inbox.mkdir()
         for n in ("a.png", "b.pdf", "c.zzz"):
             (inbox / n).write_text(n)
-        r = self.pa("--dry-run", "run", ROOT / "examples/files/organize.por", "inbox", ok=True)
+        r = self.pa("--dry-run", "run", ROOT / "examples/files/organize.pooria", "inbox", ok=True)
         self.assertEqual(len(list(inbox.iterdir())), 3)
-        self.pa("--allow", "files.write=inbox", "run", ROOT / "examples/files/organize.por", "inbox", ok=True)
+        self.pa("--allow", "files.write=inbox", "run", ROOT / "examples/files/organize.pooria", "inbox", ok=True)
         self.assertEqual(sorted(p.relative_to(inbox).as_posix() for p in inbox.rglob("*.*")), ["Documents/b.pdf", "Images/a.png", "c.zzz"])
 
     def test_permission_errors_are_never_swallowed(self):
@@ -404,9 +404,9 @@ class Crontab(Case):
         (tools / "crontab").write_text(f'#!/bin/sh\nif [ "$1" = -l ]; then if [ -f "{table}" ]; then cat "{table}"; else echo "no crontab for me" >&2; exit 1; fi; else cat > "{table}"; fi\n')
         (tools / "crontab").chmod(0o755)
         env = {"PATH": f"{tools}:{os.environ['PATH']}"}
-        (self.dir / "job.por").write_text('use Files.\nuse Auto.\nFiles.append("ran.txt", to_text(Auto.args()[0])).\nFiles.write("elsewhere.txt", "x").\n')
+        (self.dir / "job.pooria").write_text('use Files.\nuse Auto.\nFiles.append("ran.txt", to_text(Auto.args()[0])).\nFiles.write("elsewhere.txt", "x").\n')
         table.write_text("0 1 * * * mine\n")
-        args = ["schedule", "install", "nightly", "--cron", "30 2 * * *", "job.por", "it's", "--allow", "files.write=ran.txt"]
+        args = ["schedule", "install", "nightly", "--cron", "30 2 * * *", "job.pooria", "it's", "--allow", "files.write=ran.txt"]
         self.assertIn("--yes=schedule", self.pa(*args, env=env, ok=False).err)
         self.pa("--yes=schedule", *args, env=env, ok=True)
         lines = table.read_text().splitlines()
@@ -419,13 +419,13 @@ class Crontab(Case):
         self.assertIn("permission denied: files.write", r.stderr)
         self.assertFalse((self.dir / "elsewhere.txt").exists())
         self.assertIn("nightly", self.pa("schedule", "list", ok=True).out)
-        self.pa("--yes", "schedule", "install", "nightly", "--cron", "@daily", "job.por", env=env, ok=True)
+        self.pa("--yes", "schedule", "install", "nightly", "--cron", "@daily", "job.pooria", env=env, ok=True)
         self.assertEqual(len(table.read_text().splitlines()), 2)
         self.pa("--yes", "schedule", "remove", "nightly", env=env, ok=True)
         self.assertEqual(table.read_text(), "0 1 * * * mine\n")
 
     def test_script_cannot_schedule_more_than_it_has(self):
-        for allow, argv in (('["process.shell"]', '["run", "x.por"]'), ("[]", '["--allow", "process.shell"]')):
+        for allow, argv in (('["process.shell"]', '["run", "x.pooria"]'), ("[]", '["--allow", "process.shell"]')):
             r = self.script(f'use Schedule.\nSchedule.install("n", "@daily", {argv}, {allow}, []).\n', "--allow", "schedule", "--yes", ok=False)
             self.assertRegex(r.err, "cannot hold more permissions|only 'run' and 'workflow'")
 
@@ -433,10 +433,10 @@ class Crontab(Case):
 @unittest.skipUnless(WINDOWS, "Windows Task Scheduler")
 class TaskScheduler(Case):
     def test_install_run_remove(self):
-        (self.dir / "job.por").write_text('use Files.\nFiles.append("ran.txt", "yes").\n')
+        (self.dir / "job.pooria").write_text('use Files.\nFiles.append("ran.txt", "yes").\n')
         name = f"pa-test-{os.getpid()}"
         try:
-            self.pa("--yes=schedule", "--allow", "files.write=ran.txt", "schedule", "install", name, "--cron", "30 2 * * *", "job.por", ok=True)
+            self.pa("--yes=schedule", "--allow", "files.write=ran.txt", "schedule", "install", name, "--cron", "30 2 * * *", "job.pooria", ok=True)
             subprocess.run(["schtasks", "/Run", "/TN", f"POORIA\\{name}"], check=True, capture_output=True)
             for _ in range(60):
                 if (self.dir / "ran.txt").exists():
@@ -467,11 +467,11 @@ class BrowserTests(Web):
     ARGS = ["--no-sandbox", "--disable-dev-shm-usage"] if sys.platform == "linux" else []
 
     def test_signup_test_example(self):
-        r = self.pa("--allow", "browser=file", "run", "examples/testing/signup_test.por", cwd=ROOT, env=self.CI, ok=True)
+        r = self.pa("--allow", "browser=file", "run", "examples/testing/signup_test.pooria", cwd=ROOT, env=self.CI, ok=True)
         self.assertEqual(r.out.count("ok - "), 4)
 
     def test_form_workflow_example(self):
-        r = self.pa("--allow", f"browser=127.0.0.1:{self.port}", "--allow", "files.write=out", "workflow", "run", self.write_flow(), "--var", f"page={self.base}/examples/testing/signup.html", ok=True)
+        r = self.pa("--allow", f"browser=127.0.0.1:{self.pooriat}", "--allow", "files.write=out", "workflow", "run", self.write_flow(), "--var", f"page={self.base}/examples/testing/signup.html", ok=True)
         entered = json.loads((self.dir / "out/entered.json").read_text(encoding="utf-8"))
         self.assertEqual([x.split(",")[0] for x in entered], ["Ada", "Grace", "Edsger"])
         self.assertGreater(png(self.dir / "out/signup.png")[0], 300)
@@ -486,7 +486,7 @@ class BrowserTests(Web):
     def test_sites_need_a_grant(self):
         code = f'use Browser.\nBrowser.with({{ "args": {json.dumps(self.ARGS)} }}, function(b as Map[Any, Any]) as Any\n  Browser.go(b, "{self.base}/examples/testing/signup.html").\n  return nil.\nend).\n'
         r = self.script(code, "--allow", "browser=example.com", ok=False)
-        self.assertIn(f"permission denied: browser 127.0.0.1:{self.port}", r.err)
+        self.assertIn(f"permission denied: browser 127.0.0.1:{self.pooriat}", r.err)
         self.assertEqual([x for x in Site.log if "signup" in x[1]], [])
         self.script(code, "--dry-run", ok=True)
         self.assertEqual([x for x in Site.log if "signup" in x[1]], [])
@@ -551,7 +551,7 @@ class Desktop(Case):
     def test_everything_reaches_a_real_window(self):
         p, state = self.target()
         got = {}
-        r = self.pa(*self.GRANTS, "--allow", f"files.write={self.dir}", "--yes=window.close", "run", ROOT / "tests/scripts/desktop.por", state, self.dir)
+        r = self.pa(*self.GRANTS, "--allow", f"files.write={self.dir}", "--yes=window.close", "run", ROOT / "tests/scripts/desktop.pooria", state, self.dir)
         for line in r.out.splitlines():
             got.update(json.loads(line))
         seen = json.loads(state.read_text(encoding="utf-8"))

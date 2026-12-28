@@ -3,7 +3,7 @@
 ## Granting
 
 ```sh
-pooria-automation --allow files.write=out --allow network=api.example.com run job.por
+pooria-automation --allow files.write=out --allow network=api.example.com run job.pooria
 ```
 
 Options come before the command, or anywhere before the script name. Everything

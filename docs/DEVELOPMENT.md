@@ -16,7 +16,7 @@ make fmt-check docs # formatting; regenerate docs/API.md
 | `runtime/pa_guard.c` | the same rules for the language's file, HTTP and socket functions |
 | `runtime/pa_proc.c` | processes on Windows and POSIX |
 | `runtime/pa_desktop_*.c` | input, clipboard, screen and windows per system |
-| `modules/*.por` | the public API, written in POORIA |
+| `modules/*.pooria` | the public API, written in POORIA |
 | `visual/editor.html` | the workflow editor |
 | `third_party/` | pinned checkouts made by `scripts/fetch-pooria.py`; not committed |
 

@@ -1,5 +1,5 @@
 # POORIA Automation: links the pinned, unmodified POORIA compiler/VM with the
-# automation runtime and embeds modules/*.por next to the standard library.
+# automation runtime and embeds modules/*.pooria next to the standard library.
 CC      ?= gcc
 PYTHON  ?= python3
 CFLAGS  ?= -O2 -g
@@ -37,10 +37,10 @@ $(AI)/.fetched: scripts/fetch-pooria.py
 	$(PYTHON) scripts/fetch-pooria.py ai
 	@touch $@
 
-$(B)/stdlib_gen.c: $(STAMP) $(AI)/.fetched $(wildcard modules/*.por) visual/editor.html scripts/embed-page.py
+$(B)/stdlib_gen.c: $(STAMP) $(AI)/.fetched $(wildcard modules/*.pooria) visual/editor.html scripts/embed-page.py
 	@rm -rf $(B)/lib && mkdir -p $(B)/lib
-	@cp $(POR)/lib/*.por $(AI)/src/AI.por modules/*.por $(B)/lib/
-	$(PYTHON) scripts/embed-page.py visual/editor.html $(B)/lib/VisualPage.por
+	@cp $(POR)/lib/*.pooria $(AI)/src/AI.pooria modules/*.pooria $(B)/lib/
+	$(PYTHON) scripts/embed-page.py visual/editor.html $(B)/lib/VisualPage.pooria
 	$(PYTHON) $(POR)/tools/embed.py $(B)/lib $@
 
 $(B)/por_stdlib_gen.o: $(B)/stdlib_gen.c
@@ -61,7 +61,7 @@ $(BIN): $(OBJ)
 	$(CC) $(CFLAGS) -o $@ $(OBJ) $(LIBS) $(LDFLAGS)
 
 check: $(BIN)
-	@for f in modules/*.por examples/*/*.por; do ./$(BIN) check $$f >/dev/null || exit 1; done; echo "all modules and examples compile"
+	@for f in modules/*.pooria examples/*/*.pooria; do ./$(BIN) check $$f >/dev/null || exit 1; done; echo "all modules and examples compile"
 
 docs:
 	$(PYTHON) scripts/gen-api.py

@@ -24,7 +24,7 @@ end).
 ```
 
 ```console
-$ pooria-automation --dry-run run tidy.por
+$ pooria-automation --dry-run run tidy.pooria
 [dry-run] files.write: /home/me/Downloads/cat.png
 ...
 [dry-run] a real run needs these grants:
@@ -32,7 +32,7 @@ $ pooria-automation --dry-run run tidy.por
   --allow "files.write=/home/me/Downloads/cat.png"
   --allow "browser=example.com:443"
 
-$ pooria-automation --allow files.write=Downloads --allow browser=example.com run tidy.por
+$ pooria-automation --allow files.write=Downloads --allow browser=example.com run tidy.pooria
 ```
 
 ## What it can do
@@ -105,13 +105,13 @@ pooria-automation history
 
 | Example | Shows |
 | --- | --- |
-| [`files/organize.por`](examples/files/organize.por) | Sorting a folder by file type |
-| [`spreadsheet/report.por`](examples/spreadsheet/report.por), [`large-orders.json`](examples/spreadsheet/large-orders.json) | Totals and filters on a CSV sheet |
-| [`testing/signup_test.por`](examples/testing/signup_test.por) | An automated test of a web page |
+| [`files/organize.pooria`](examples/files/organize.pooria) | Sorting a folder by file type |
+| [`spreadsheet/report.pooria`](examples/spreadsheet/report.pooria), [`large-orders.json`](examples/spreadsheet/large-orders.json) | Totals and filters on a CSV sheet |
+| [`testing/signup_test.pooria`](examples/testing/signup_test.pooria) | An automated test of a web page |
 | [`browser/signup-batch.json`](examples/browser/signup-batch.json) | Filling a web form from a CSV list |
-| [`desktop/note.por`](examples/desktop/note.por) | Driving Notepad: windows, typing, clipboard, screenshot |
-| [`ai/triage.por`](examples/ai/triage.por) | Filing notes by topic with a local model |
-| [`vision/click_image.por`](examples/vision/click_image.por) | Clicking a button by its picture |
+| [`desktop/note.pooria`](examples/desktop/note.pooria) | Driving Notepad: windows, typing, clipboard, screenshot |
+| [`ai/triage.pooria`](examples/ai/triage.pooria) | Filing notes by topic with a local model |
+| [`vision/click_image.pooria`](examples/vision/click_image.pooria) | Clicking a button by its picture |
 
 ## Documentation
 

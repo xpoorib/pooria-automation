@@ -3,7 +3,7 @@
  * Global options are the operator's policy and are parsed here, before any
  * script runs. Core language commands (run, check, test, fmt, build, ...) go
  * to the upstream CLI unchanged; automation commands are written in POORIA
- * (modules/AutomationCli.por). */
+ * (modules/AutomationCli.pooria). */
 #include <signal.h>
 #include <unistd.h>
 
@@ -26,7 +26,7 @@ static const char *USAGE =
     "usage: pooria-automation [options] <command> [arguments]\n"
     "\n"
     "automation\n"
-    "  run <file.por> [args...]      run an automation script\n"
+    "  run <file.pooria> [args...]      run an automation script\n"
     "  workflow run <file.json>      run a workflow definition (--var name=value)\n"
     "  workflow validate|plan <file> check a definition / show its steps\n"
     "  workflow visual <file>        write a diagram (--out page.html or page.mmd)\n"

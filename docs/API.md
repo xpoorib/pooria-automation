@@ -432,7 +432,7 @@ operating system (Task Scheduler on Windows, crontab elsewhere).
   Returns runs and failures.
 - **`install(name: Text, expr: Text, argv: List[Any], allow: List[Any], confirmed: List[Any])`**  
   Register a command with the operating system. `argv` is what follows
-  "pooria-automation", for example ["run", "report.por"]. `allow` and
+  "pooria-automation", for example ["run", "report.pooria"]. `allow` and
   `confirmed` list the grants the task gets; they cannot exceed the grants of
   this run. The task runs in the current folder and never prompts.
 - **`remove(name: Text)`**  

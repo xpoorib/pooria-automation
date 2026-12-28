@@ -29,7 +29,7 @@ HTTP needs `curl`, which Windows 10 and later and macOS include.
 - Desktop functions need an X11 session with `libX11` and `libXtst`. On Wayland,
   programs may not control or capture others, so only windows running through
   XWayland can be reached. Choose an X11 session at sign-in for desktop automation.
-- Without a screen, use a virtual one: `xvfb-run pooria-automation run job.por`,
+- Without a screen, use a virtual one: `xvfb-run pooria-automation run job.pooria`,
   together with a small window manager such as `openbox`.
 - Clipboard text is limited to 200 KB.
 

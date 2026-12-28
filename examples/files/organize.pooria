@@ -1,7 +1,7 @@
 # Sort a folder into subfolders by file type.
 #
-#   pooria-automation --dry-run run examples/files/organize.por ~/Downloads
-#   pooria-automation --allow files.write=$HOME/Downloads run examples/files/organize.por ~/Downloads
+#   pooria-automation --dry-run run examples/files/organize.pooria ~/Downloads
+#   pooria-automation --allow files.write=$HOME/Downloads run examples/files/organize.pooria ~/Downloads
 use Auto.
 use Batch.
 use Conversion.
@@ -10,7 +10,7 @@ use Log.
 
 let args be Auto.args().
 if len(args) != 1 then
-  print("usage: organize.por <folder>").
+  print("usage: organize.pooria <folder>").
   IO.exit(2).
 end
 let rules as Map[Any, Any] be { "Images": ["*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp"], "Documents": ["*.pdf", "*.docx", "*.txt", "*.md"], "Spreadsheets": ["*.csv", "*.xlsx"], "Archives": ["*.zip", "*.7z", "*.tar.gz"] }.

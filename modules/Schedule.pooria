@@ -238,7 +238,7 @@ function crontab_without(name as Text) as Text
 end
 
 # Register a command with the operating system. `argv` is what follows
-# "pooria-automation", for example ["run", "report.por"]. `allow` and
+# "pooria-automation", for example ["run", "report.pooria"]. `allow` and
 # `confirmed` list the grants the task gets; they cannot exceed the grants of
 # this run. The task runs in the current folder and never prompts.
 function install(name as Text, expr as Text, argv as List[Any], allow as List[Any], confirmed as List[Any]) as Void

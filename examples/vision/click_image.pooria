@@ -1,7 +1,7 @@
 # Click a button that can only be recognized by how it looks.
 #
 #   pooria-automation --allow process.launch=pooria-vision,screen,input \
-#     run examples/vision/click_image.por ok-button.png
+#     run examples/vision/click_image.pooria ok-button.png
 use Auto.
 use Conversion.
 use Input.

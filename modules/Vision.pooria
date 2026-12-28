@@ -29,7 +29,7 @@ end
 
 function ask(job as Map[Any, Any]) as Map[Any, Any]
   let dir be Files.temp_dir().
-  let code be Files.join(dir, "vision_task.por").
+  let code be Files.join(dir, "vision_task.pooria").
   let input be Files.join(dir, "job.json").
   Files.write(code, script).
   Files.write(input, JSON.stringify(job)).

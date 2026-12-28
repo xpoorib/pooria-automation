@@ -3,7 +3,7 @@ use Collections.
 use Conversion.
 use Files.
 use Folders.
-use "check.por".
+use "check.pooria".
 
 check.equal("name", Folders.name("a/b/c.txt"), "c.txt").
 check.equal("name of a folder path", Folders.name("a/b/"), "b").

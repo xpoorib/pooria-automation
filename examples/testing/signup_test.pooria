@@ -1,7 +1,7 @@
 # Automated test of a web page: fills in the form like a visitor would and
 # checks what the page shows.
 #
-#   pooria-automation --allow browser=file run examples/testing/signup_test.por
+#   pooria-automation --allow browser=file run examples/testing/signup_test.pooria
 use Auto.
 use Browser.
 use Conversion.

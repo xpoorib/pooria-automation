@@ -3,7 +3,7 @@
 # something else.
 #
 #   pooria-automation --allow process.launch,window,input,clipboard.read,screen \
-#     --allow files.write=out run examples/desktop/note.por
+#     --allow files.write=out run examples/desktop/note.pooria
 use Auto.
 use Clipboard.
 use Conversion.

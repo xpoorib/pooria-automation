@@ -1,4 +1,4 @@
-# Drives tests/desktop_target.py. Usage: desktop.por <state.json> <folder>
+# Drives tests/desktop_target.py. Usage: desktop.pooria <state.json> <folder>
 use Auto.
 use Clipboard.
 use Conversion.

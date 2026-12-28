@@ -2,7 +2,7 @@ use CSV.
 use Conversion.
 use Files.
 use Strings.
-use "check.por".
+use "check.pooria".
 
 check.equal("plain", CSV.records("a,b\n1,2\n", ","), [["a", "b"], ["1", "2"]]).
 check.equal("quotes", CSV.records("\"x, y\",\"say \"\"hi\"\"\"\n", ","), [["x, y", "say \"hi\""]]).

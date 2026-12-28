@@ -1,6 +1,6 @@
 # Total a sales sheet per region and save the result.
 #
-#   pooria-automation --allow files.write=out run examples/spreadsheet/report.por \
+#   pooria-automation --allow files.write=out run examples/spreadsheet/report.pooria \
 #     examples/spreadsheet/sales.csv out/by-region.csv
 use Auto.
 use CSV.
